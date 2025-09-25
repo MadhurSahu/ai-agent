@@ -1,15 +1,12 @@
 import os
 from functools import reduce
 
+from functions.check_bounds import check_bounds
+
 
 def get_files_info(working_directory, directory="."):
     try:
-        work_dir_path = os.path.join(".", working_directory)
-        work_dir_abs_path = os.path.abspath(work_dir_path)
-        dir_path = os.path.join(working_directory, directory)
-        dir_abs_path = os.path.abspath(dir_path)
-        if not dir_abs_path.startswith(work_dir_abs_path):
-            return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+        dir_abs_path = check_bounds(working_directory, directory)
         if not os.path.isdir(dir_abs_path):
             return f'Error: "{directory}" is not a directory'
         files = os.listdir(dir_abs_path)
