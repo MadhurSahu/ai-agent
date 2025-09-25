@@ -1,6 +1,8 @@
 import os.path
 import subprocess
 
+from google.genai import types
+
 from functions.check_bounds import check_bounds
 
 
@@ -26,3 +28,26 @@ def run_python_file(working_directory, file_path, args=None):
             return f"Error: executing Python file: {e}"
     except Exception as e:
         return f"Error: {e}"
+
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Run a python (.py) file, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The path of the python file to run, relative to the working directory.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                description="Optional list of arguments to pass to the python file.",
+                items=types.Schema(
+                    type=types.Type.STRING,
+                    description="A single argument"
+                )
+            )
+        },
+    ),
+)
