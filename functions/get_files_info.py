@@ -6,7 +6,7 @@ from functions.check_bounds import check_bounds
 
 def get_files_info(working_directory, directory="."):
     try:
-        dir_abs_path = check_bounds(working_directory, directory)
+        dir_abs_path = check_bounds(working_directory, directory, "list")
         if not os.path.isdir(dir_abs_path):
             return f'Error: "{directory}" is not a directory'
         files = os.listdir(dir_abs_path)
