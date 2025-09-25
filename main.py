@@ -6,6 +6,7 @@ from google import genai
 from google.genai import types
 
 from config import SYSTEM_PROMPT
+from functions.call_function import call_function
 from functions.get_file_content import schema_get_file_content
 from functions.get_files_info import schema_get_files_info
 from functions.run_python_file import schema_run_python_file
@@ -68,7 +69,11 @@ def print_response(query, response, verbose):
         print(response.text)
 
     for function_call in response.function_calls:
-        print(f"Calling function: {function_call.name}({function_call.args})")
+        function_response = call_function(function_call, verbose)
+        if not function_response.parts[0].function_response.response:
+            raise Exception("Should have gotten a response")
+        if verbose:
+            print(f"-> {function_response.parts[0].function_response.response}")
 
     if verbose:
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")

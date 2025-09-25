@@ -9,4 +9,4 @@ def check_bounds(working_directory, file_path, oper):
     if not file_abs_path.startswith(work_dir_abs_path):
         raise Exception(f'Cannot {oper} "{file_path}" as it is outside the permitted working directory')
 
-    return file_abs_path, work_dir_abs_path
+    return work_dir_abs_path, file_abs_path

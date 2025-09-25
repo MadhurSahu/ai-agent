@@ -8,7 +8,7 @@ from functions.check_bounds import check_bounds
 
 def get_file_content(working_directory, file_path):
     try:
-        file_abs_path = check_bounds(working_directory, file_path, "list")
+        work_dir_abs_path, file_abs_path = check_bounds(working_directory, file_path, "list")
         if not os.path.isfile(file_abs_path):
             return f'Error: File not found or is not a regular file: "{file_path}"'
         with open(file_abs_path, "r") as file:

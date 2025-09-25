@@ -10,7 +10,7 @@ def run_python_file(working_directory, file_path, args=None):
     if args is None:
         args = []
     try:
-        file_abs_path, work_dir_abs_path = check_bounds(working_directory, file_path, "execute")
+        work_dir_abs_path, file_abs_path = check_bounds(working_directory, file_path, "execute")
         if not os.path.exists(file_abs_path):
             return f'Error: File "{file_path}" not found.'
         if not file_abs_path.endswith(".py"):
