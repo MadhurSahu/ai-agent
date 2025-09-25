@@ -5,6 +5,9 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from config import SYSTEM_PROMPT
+from functions.get_files_info import schema_get_files_info
+
 
 def main():
     query, verbose = get_query()
@@ -12,8 +15,16 @@ def main():
         types.Content(role="user", parts=[types.Part(text=query)])
     ]
 
+    available_functions = get_available_functions()
     client = get_client()
-    response = client.models.generate_content(model="gemini-2.0-flash-001", contents=messages)
+    response = client.models.generate_content(
+        model="gemini-2.0-flash-001",
+        contents=messages,
+        config=types.GenerateContentConfig(
+            tools=[available_functions],
+            system_instruction=SYSTEM_PROMPT
+        )
+    )
 
     print_response(query, response, verbose)
 
@@ -35,11 +46,23 @@ def get_client():
     return genai.Client(api_key=api_key)
 
 
+def get_available_functions():
+    return types.Tool(
+        function_declarations=[
+            schema_get_files_info,
+        ]
+    )
+
+
 def print_response(query, response, verbose):
     if verbose:
         print(f"User prompt: {query}")
 
-    print(response.text)
+    if len(response.function_calls) == 0:
+        print(response.text)
+
+    for function_call in response.function_calls:
+        print(f"Calling function: {function_call.name}({function_call.args})")
 
     if verbose:
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
