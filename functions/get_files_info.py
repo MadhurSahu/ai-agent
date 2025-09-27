@@ -1,28 +1,28 @@
 import os
-from functools import reduce
 
 from google.genai import types
 
-from functions.check_bounds import check_bounds
-
 
 def get_files_info(working_directory, directory="."):
+    abs_working_dir = os.path.abspath(working_directory)
+    target_dir = os.path.abspath(os.path.join(working_directory, directory))
+    if not target_dir.startswith(abs_working_dir):
+        return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+    if not os.path.isdir(target_dir):
+        return f'Error: "{directory}" is not a directory'
     try:
-        work_dir_abs_path, dir_abs_path = check_bounds(working_directory, directory, "list")
-        if not os.path.isdir(dir_abs_path):
-            return f'Error: "{directory}" is not a directory'
-        files = os.listdir(dir_abs_path)
-        out = str(
-            reduce(
-                lambda acc, file:
-                acc + f"- {file}: file_size={os.path.getsize(dir_abs_path + "/" + file)} bytes, is_dir={os.path.isdir(dir_abs_path + "/" + file)}\n",
-                files,
-                ""
+        files_info = []
+        for filename in os.listdir(target_dir):
+            filepath = os.path.join(target_dir, filename)
+            file_size = 0
+            is_dir = os.path.isdir(filepath)
+            file_size = os.path.getsize(filepath)
+            files_info.append(
+                f"- {filename}: file_size={file_size} bytes, is_dir={is_dir}"
             )
-        ).rstrip()
-        return out
+        return "\n".join(files_info)
     except Exception as e:
-        return f"Error: {e}"
+        return f"Error listing files: {e}"
 
 
 schema_get_files_info = types.FunctionDeclaration(
